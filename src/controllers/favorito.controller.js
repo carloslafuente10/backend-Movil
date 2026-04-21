@@ -1,7 +1,4 @@
-import {
-  addFavorito,
-  getFavoritos
-} from "../services/favorito.service.js";
+import { addFavorito, getFavoritos} from "../services/favorito.service.js";
 
 export const crearFavorito = async (req, res) => {
   try {

@@ -1,7 +1,4 @@
-import {
-  getAllRecetas,
-  getRecetaById
-} from "../services/receta.service.js";
+import { getAllRecetas, getRecetaById} from "../services/receta.service.js";
 
 export const getRecetas = async (req, res) => {
   try {
