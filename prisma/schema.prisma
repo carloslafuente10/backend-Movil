@@ -1,0 +1,176 @@
+generator client {
+  provider = "prisma-client-js"
+  
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  
+}
+
+model bitacora {
+  id          Int       @id @default(autoincrement())
+  usuario_id  Int?
+  accion      String?   @db.VarChar(50)
+  entidad     String?   @db.VarChar(50)
+  entidad_id  Int?
+  descripcion String?
+  fecha       DateTime? @default(now()) @db.Timestamp(6)
+  tipo_accion String?   @db.VarChar(50)
+  metadata    Json?
+  usuario     usuario?  @relation(fields: [usuario_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+ 
+}
+
+model categoria {
+  id     Int      @id @default(autoincrement())
+  nombre String   @db.VarChar(100)
+  receta receta[]
+
+ 
+
+}
+
+model favorito {
+  id         Int      @id @default(autoincrement())
+  usuario_id Int?
+  receta_id  Int?
+  receta     receta?  @relation(fields: [receta_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  usuario    usuario? @relation(fields: [usuario_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+ 
+}
+
+model historial {
+  id         Int       @id @default(autoincrement())
+  usuario_id Int?
+  receta_id  Int?
+  fecha      DateTime? @default(now()) @db.Timestamp(6)
+  receta     receta?   @relation(fields: [receta_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  usuario    usuario?  @relation(fields: [usuario_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+ 
+}
+
+model ingrediente {
+  id                                                        Int                  @id @default(autoincrement())
+  nombre                                                    String               @db.VarChar(100)
+  imagen                                                    String?
+  receta_ingrediente                                        receta_ingrediente[]
+  sustituto_sustituto_ingrediente_idToingrediente           sustituto[]          @relation("sustituto_ingrediente_idToingrediente")
+  sustituto_sustituto_ingrediente_sustituto_idToingrediente sustituto[]          @relation("sustituto_ingrediente_sustituto_idToingrediente")
+
+  
+}
+
+model paso_receta {
+  id          Int     @id @default(autoincrement())
+  receta_id   Int?
+  paso_numero Int?
+  descripcion String?
+  receta      receta? @relation(fields: [receta_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  
+}
+
+model planificador {
+  id                 Int       @id @default(autoincrement())
+  usuario_id         Int?
+  receta_id          Int?
+  fecha              DateTime? @db.Date
+  tipo_comida        String?   @db.VarChar(50)
+  porciones_elegidas Int?
+  receta             receta?   @relation(fields: [receta_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  usuario            usuario?  @relation(fields: [usuario_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  
+}
+
+model receta {
+  id                 Int                  @id @default(autoincrement())
+  nombre             String               @db.VarChar(150)
+  imagen             String?
+  calorias           Int?
+  tiempo             Int?
+  rating             Decimal?             @db.Decimal(2, 1)
+  reviews            Int?
+  categoria_id       Int?
+  porciones_base     Int?                 @default(1)
+  descripcion        String?
+  favorito           favorito[]
+  historial          historial[]
+  paso_receta        paso_receta[]
+  planificador       planificador[]
+  categoria          categoria?           @relation(fields: [categoria_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  receta_ingrediente receta_ingrediente[]
+  rese_a             rese_a[]
+
+  
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model receta_ingrediente {
+  id             Int          @id @default(autoincrement())
+  receta_id      Int?
+  ingrediente_id Int?
+  cantidad       Decimal?     @db.Decimal(10, 2)
+  unidad_medida  String?      @db.VarChar(50)
+  ingrediente    ingrediente? @relation(fields: [ingrediente_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  receta         receta?      @relation(fields: [receta_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+ 
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model rese_a {
+  id         Int       @id @default(autoincrement())
+  usuario_id Int?
+  receta_id  Int?
+  rating     Int?
+  comentario String?
+  fecha      DateTime? @default(now()) @db.Timestamp(6)
+  receta     receta?   @relation(fields: [receta_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  usuario    usuario?  @relation(fields: [usuario_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@map("reseña")
+  
+}
+
+model sugerencia {
+  id         Int       @id @default(autoincrement())
+  usuario_id Int?
+  mensaje    String
+  fecha      DateTime? @default(now()) @db.Timestamp(6)
+  estado     String?   @default("pendiente") @db.VarChar(20)
+  usuario    usuario?  @relation(fields: [usuario_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  
+}
+
+model sustituto {
+  id                                                          Int          @id @default(autoincrement())
+  ingrediente_id                                              Int?
+  ingrediente_sustituto_id                                    Int?
+  equivalencia                                                Decimal?     @db.Decimal(10, 2)
+  ingrediente_sustituto_ingrediente_idToingrediente           ingrediente? @relation("sustituto_ingrediente_idToingrediente", fields: [ingrediente_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  ingrediente_sustituto_ingrediente_sustituto_idToingrediente ingrediente? @relation("sustituto_ingrediente_sustituto_idToingrediente", fields: [ingrediente_sustituto_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  
+}
+
+model usuario {
+  id           Int            @id @default(autoincrement())
+  nombre       String?        @db.VarChar(100)
+  email        String?        @unique @db.VarChar(150)
+  password     String?
+  bitacora     bitacora[]
+  favorito     favorito[]
+  historial    historial[]
+  planificador planificador[]
+  rese_a       rese_a[]
+  sugerencia   sugerencia[]
+
+  
+}
